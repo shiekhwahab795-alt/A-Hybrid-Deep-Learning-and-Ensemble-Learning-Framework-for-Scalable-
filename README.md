@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36765092/README.md)
+[README.md](https://github.com/user-attachments/files/36765487/README.md)
 # A hybrid deep learning and ensemble learning framework for scalable and privacy-preserving intrusion detection in Internet of Things networks
 
 Code and results for the PLOS ONE manuscript **PONE-D-26-41155** (revision 2).
@@ -51,28 +51,33 @@ Additional analyses reported in the paper:
 ## 3. Repository layout
 
 ```
-notebooks/
-  PLOS_ONE_R2_Multiclass_v7.ipynb   main experiments (centralised, ablation, statistics, federated, benchmarks, external data)
-  PLOS_ONE_R2_Multiclass_v8.ipynb   unseen attack families, few-shot update, unconstrained perturbation test
-  PLOS_ONE_R2_Multiclass_v9.ipynb   constrained threat model and adversarial training
+code/
+  PLOS_ONE_R2_Multiclass_v7.ipynb    main experiments (centralised, ablation, statistics, federated, benchmarks, external data)
+  PLOS_ONE_R2_Multiclass_v8.ipynb    unseen attack families, few-shot update, unconstrained perturbation test
+  PLOS_ONE_R2_Multiclass_v9.ipynb    constrained threat model and adversarial training
+  ids_models.py                      model definitions used by the benchmark worker
+  bench_worker.py                    isolated latency / memory benchmark worker
+  preliminary_checks/                Hybrid_quick_check_v1/v2 and NN_improve_v1 (the checks that led to the stacking layer and the quantile input layer)
 results/
-  v7_report/tables/                 all result tables of the main run (CSV)
-  v7_report/figures/                all figures of the main run (PNG)
-  v8_extra/tables/                  A1, A2, B1 tables and V8_SUMMARY.md
-  v9_extra/tables/                  C1, C2, D1 tables and V9_SUMMARY.md
+  v7_report/tables/                  every result table of the main run (CSV; ALL_TABLES.xlsx combines them)
+  v7_report/figures/                 every figure of the main run (PNG)
+  v7_report/RESULTS_SUMMARY.md       summary of the main run; REVIEWER_COMPLIANCE_REPORT.md maps results to reviewer comments
+  v8_extra/                          unseen families (A), few-shot update (A2), perturbation test (B), V8_SUMMARY.md
+  v9_extra/                          constrained threat model and hardening (C, D), V9_SUMMARY.md
+  preliminary_checks/                outputs of the preliminary checks
 manifests/
-  T00_file_manifest.csv             169 CICIoT2023 CSV files with SHA-256, row and label counts
-  T02_sample_ledger.csv             flows per class at every stage and in every fold
-  T03_label_mapping_34_to_8.csv     original labels mapped to the eight classes
-  T07_features_per_fold.csv         42 retained and 4 removed features in each fold
-  T08_model_configurations.csv      all model and training settings
-  fold_assignment.csv               source file to fold assignment
-  fold*_preprocessing_metadata.json imputation, scaling and feature metadata for each fold
-requirements.txt
+  ciciot2023_manifest.json           169 CICIoT2023 files with SHA-256, size and row counts (also T00_ciciot2023_file_manifest.csv)
+  ids2018_manifest.json, unsw_nb15_manifest.json, cic_iiot2025_manifest.json   external-dataset manifests
+  split_assignments.csv              source file -> fold and role (train / validation / test)
+  sampling_plan.json, sample_stamp.json   sampling rates, caps and identifiers of the sample used
+  fold*_preprocessing_metadata.json  retained features, imputation medians and scaling parameters per fold
+  fold*_preproc.joblib               the fitted preprocessing objects per fold
+  T02_sample_ledger.csv, T03_label_mapping_34_to_8.csv, T07_features_per_fold.csv, T08_model_configurations.csv, T09_rf_get_params_per_fold_seed.csv
+  MANIFEST.json, stage_times.csv, README_RERUN.md
+requirements.txt                     main package versions
+environment_pip_freeze.txt           complete Colab environment of the main run
 README.md
 ```
-
-If you rename folders, update this section to match.
 
 ## 4. Data
 
@@ -85,15 +90,15 @@ The datasets are not redistributed. Obtain them from their original providers:
 | UNSW-NB15 | https://research.unsw.edu.au/projects/unsw-nb15-dataset (UNSW-NB15_1.csv to _4.csv) | transfer evaluation only |
 | CIC IIoT 2025 | public mirror of the 10-second window files | separate within-dataset experiment |
 
-The v7 notebook checks every CICIoT2023 file against `manifests/T00_file_manifest.csv` (SHA-256 and row counts) before running.
+The v7 notebook checks every CICIoT2023 file against `manifests/ciciot2023_manifest.json` (SHA-256 and row counts) before running.
 
 ## 5. How to reproduce
 
-**Environment:** the notebooks were run on Google Colab with a T4 GPU and High-RAM. Main packages are Python 3.10+, PyTorch, scikit-learn, XGBoost, imbalanced-learn, pandas, NumPy and pyarrow (see `requirements.txt`).
+**Environment:** the notebooks were run on Google Colab with a T4 GPU and High-RAM. Main packages are Python 3.10+, PyTorch, scikit-learn, XGBoost, imbalanced-learn, pandas, NumPy and pyarrow (exact versions in `requirements.txt`; the complete environment is in `environment_pip_freeze.txt`).
 
-1. **Main experiments (v7).** Open `notebooks/PLOS_ONE_R2_Multiclass_v7.ipynb`, set `PROJECT_DIR` in the configuration cell and choose *Run all*. The notebook downloads or locates the data, verifies the manifest, builds the file-grouped folds, trains all models with three seeds, and writes every table and figure to `<PROJECT_DIR>/.../report/`. The run can resume: after a disconnect, run all cells again and finished steps are skipped.
-2. **Unseen families and perturbation test (v8).** Run `PLOS_ONE_R2_Multiclass_v8.ipynb` in the same account. It reads the v7 fold-0 data and models without modifying them and writes to `<PROJECT_DIR>/v8_extra/`.
-3. **Adversarial robustness (v9).** Run `PLOS_ONE_R2_Multiclass_v9.ipynb`. It reads v7 and writes to `<PROJECT_DIR>/v9_extra/`.
+1. **Main experiments (v7).** Open `code/PLOS_ONE_R2_Multiclass_v7.ipynb`, set `PROJECT_DIR` in the configuration cell and choose *Run all*. The notebook downloads or locates the data, verifies the manifest, builds the file-grouped folds, trains all models with three seeds, and writes every table and figure to `<PROJECT_DIR>/.../report/`. The run can resume: after a disconnect, run all cells again and finished steps are skipped.
+2. **Unseen families and perturbation test (v8).** Run `code/PLOS_ONE_R2_Multiclass_v8.ipynb` in the same account. It reads the v7 fold-0 data and models without modifying them and writes to `<PROJECT_DIR>/v8_extra/`.
+3. **Adversarial robustness (v9).** Run `code/PLOS_ONE_R2_Multiclass_v9.ipynb`. It reads v7 and writes to `<PROJECT_DIR>/v9_extra/`.
 
 Both v8 and v9 record SHA-256 checksums of the v7 files at the start and check them at the end. Each writes the result of this check to its summary file.
 
@@ -113,7 +118,3 @@ All randomness is seeded: the fold split uses seed 42, and the models use seeds 
 | v2.0 | Revision 2 (this release) | 8-class protocol, notebooks v7–v9, all result tables, manifests and split assignments |
 | v1.x | Revision 1 | earlier binary experiments; superseded, do not use to reproduce the current paper |
 
-
-
-Sheikh Abdul Wahab: shiekhwahab795@gmail.com
-Corresponding author: Dr. Ayesha Saadia, ayeshasaadia23@gmail.com
